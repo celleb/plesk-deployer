@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `ssh-port` input: the server's SSH port, for servers that do not listen on 22. Later `ssh` and `scp` commands in the job use it too.
+
 ## v1.3 - 2026-11-08
 
 ### Added

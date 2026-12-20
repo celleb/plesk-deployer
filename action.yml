@@ -13,6 +13,10 @@ inputs:
   ftp-server:
     description: "FTP server address"
     required: true
+  ssh-port:
+    description: "SSH port of the server"
+    required: false
+    default: "22"
   files-to-copy:
     description: "Files or directories to copy to the server"
     required: true
@@ -58,7 +62,9 @@ runs:
 
     - name: Add server to known hosts
       run: |
-        ssh-keyscan -H ${{ inputs.ftp-server }} >> ~/.ssh/known_hosts
+        # Every later ssh and scp, also in the caller's own steps, takes the port from here
+        printf 'Host %s\n  Port %s\n' "${{ inputs.ftp-server }}" "${{ inputs.ssh-port }}" >> ~/.ssh/config
+        ssh-keyscan -p ${{ inputs.ssh-port }} -H ${{ inputs.ftp-server }} >> ~/.ssh/known_hosts
       shell: bash
 
     - name: Clean remote directory

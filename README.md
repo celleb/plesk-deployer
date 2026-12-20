@@ -9,6 +9,7 @@ This GitHub Action deploys applications to a Plesk server using SCP. If your pro
 - `ssh-private-key`: **Required**. SSH private key for authentication.
 - `ftp-username`: **Required**. FTP username for the Plesk server.
 - `ftp-server`: **Required**. FTP server address.
+- `ssh-port`: **Optional**. SSH port of the server. Later `ssh` and `scp` commands in the same job use it too. Defaults to `22`.
 - `files-to-copy`: **Required**. Files or directories to copy to the server.
 - `remote-dir`: **Optional**. Remote directory to copy files to. Defaults to `/`.
 - `node-version`: **Optional**. Node.js version to use. Defaults to `20`.
