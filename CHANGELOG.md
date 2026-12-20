@@ -5,6 +5,7 @@
 ### Added
 
 - `copy-as-archive` input: sends `files-to-copy` as one tar stream over SSH instead of `scp -r`. A 1,951-file, 10 MB build took 19.5 minutes with `scp -r`, which makes a round trip per file.
+- `ssh-port` input: the server's SSH port, for servers that do not listen on 22. Later `ssh` and `scp` commands in the job use it too.
 
 ## v1.3 - 2026-11-08
 
