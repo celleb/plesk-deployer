@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4 - 2026-12-20
+
+### Added
+
+- `copy-as-archive` input: sends `files-to-copy` as one tar stream over SSH instead of `scp -r`. A 1,951-file, 10 MB build took 19.5 minutes with `scp -r`, which makes a round trip per file.
+
 ## v1.3 - 2026-11-08
 
 ### Added

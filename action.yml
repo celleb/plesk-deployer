@@ -20,6 +20,10 @@ inputs:
     description: "Remote directory to copy files to"
     required: false
     default: "/"
+  copy-as-archive:
+    description: "Send files-to-copy as one tar stream over SSH instead of scp -r, which makes one round trip per file. Much faster for builds with many small files."
+    required: false
+    default: "false"
   node-version:
     description: "Node version running your project in plesk"
     required: false
@@ -70,7 +74,12 @@ runs:
     - name: Deploy to Plesk
       id: deploy-to-plesk
       run: |
-        scp -o StrictHostKeyChecking=yes -r ${{ inputs.files-to-copy }} ${{ inputs.ftp-username }}@${{ inputs.ftp-server }}:${{ inputs.remote-dir }}
+        if [ "${{ inputs.copy-as-archive }}" == "true" ]; then
+          # One tar stream instead of a round trip per file; paths land as scp -r would place them
+          tar czf - ${{ inputs.files-to-copy }} | ssh -o StrictHostKeyChecking=yes ${{ inputs.ftp-username }}@${{ inputs.ftp-server }} 'mkdir -p ${{ inputs.remote-dir }} && tar xzf - -C ${{ inputs.remote-dir }}'
+        else
+          scp -o StrictHostKeyChecking=yes -r ${{ inputs.files-to-copy }} ${{ inputs.ftp-username }}@${{ inputs.ftp-server }}:${{ inputs.remote-dir }}
+        fi
       shell: bash
 
     - name: Build production dependencies
