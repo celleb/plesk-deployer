@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## v1.4 - 2026-12-20
 
 ### Added
 
-- `ssh-port` input: the server's SSH port, for servers that do not listen on 22. Later `ssh` and `scp` commands in the job use it too.
+- `copy-as-archive` input: sends `files-to-copy` as one tar stream over SSH instead of `scp -r`. A 1,951-file, 10 MB build took 19.5 minutes with `scp -r`, which makes a round trip per file.
 
 ## v1.3 - 2026-11-08
 
