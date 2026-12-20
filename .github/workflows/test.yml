@@ -30,6 +30,29 @@ jobs:
           restart: true
           clean-remote-dir: false
 
+  copy-as-archive:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Deploy a folder and a file as one archive
+        uses: ./
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          ftp-username: ${{ secrets.FTP_USERNAME }}
+          ftp-server: ${{ secrets.FTP_SERVER }}
+          ssh-port: 2222
+          files-to-copy: "./test ./README.md"
+          remote-dir: "./deployer-archive"
+          copy-as-archive: true
+          npm-install: false
+          restart: false
+
+      - name: Check both arrived where scp -r would put them
+        run: ssh ${{ secrets.FTP_USERNAME }}@${{ secrets.FTP_SERVER }} 'test -f ./deployer-archive/README.md && test -f ./deployer-archive/test/fixture/package.json && echo copied'
+
   ship-node-modules:
     runs-on: ubuntu-latest
 
