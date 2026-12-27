@@ -1,5 +1,7 @@
 name: Test
 
+# Each job deploys to an SSH server that it starts on its own runner, so the
+# tests need no server and no repository secrets.
 on:
   push:
     branches:
@@ -16,13 +18,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      - name: Start the SSH server
+        id: server
+        run: ./test/start-ssh-server.sh
+
       - name: Deploy to Plesk
         uses: ./
         with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-          ftp-username: ${{ secrets.FTP_USERNAME }}
-          ftp-server: ${{ secrets.FTP_SERVER }}
-          ssh-port: 2222
+          ssh-private-key: ${{ steps.server.outputs.private-key }}
+          ftp-username: ${{ steps.server.outputs.username }}
+          ftp-server: ${{ steps.server.outputs.host }}
+          ssh-port: ${{ steps.server.outputs.port }}
           files-to-copy: "./README.md"
           remote-dir: "./deployer"
           node-version: 20
@@ -37,13 +43,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
+      - name: Start the SSH server
+        id: server
+        run: ./test/start-ssh-server.sh
+
       - name: Deploy a folder and a file as one archive
         uses: ./
         with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-          ftp-username: ${{ secrets.FTP_USERNAME }}
-          ftp-server: ${{ secrets.FTP_SERVER }}
-          ssh-port: 2222
+          ssh-private-key: ${{ steps.server.outputs.private-key }}
+          ftp-username: ${{ steps.server.outputs.username }}
+          ftp-server: ${{ steps.server.outputs.host }}
+          ssh-port: ${{ steps.server.outputs.port }}
           files-to-copy: "./test ./README.md"
           remote-dir: "./deployer-archive"
           copy-as-archive: true
@@ -51,7 +61,7 @@ jobs:
           restart: false
 
       - name: Check both arrived where scp -r would put them
-        run: ssh ${{ secrets.FTP_USERNAME }}@${{ secrets.FTP_SERVER }} 'test -f ./deployer-archive/README.md && test -f ./deployer-archive/test/fixture/package.json && echo copied'
+        run: ssh ${{ steps.server.outputs.username }}@${{ steps.server.outputs.host }} 'test -f ./deployer-archive/README.md && test -f ./deployer-archive/test/fixture/package.json && echo copied'
 
   ship-node-modules:
     runs-on: ubuntu-latest
@@ -68,17 +78,21 @@ jobs:
       - name: Use the fixture project
         run: cp test/fixture/package.json test/fixture/package-lock.json .
 
+      - name: Start the SSH server
+        id: server
+        run: ./test/start-ssh-server.sh
+
       - name: Deploy with prebuilt dependencies
         uses: ./
         with:
-          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
-          ftp-username: ${{ secrets.FTP_USERNAME }}
-          ftp-server: ${{ secrets.FTP_SERVER }}
-          ssh-port: 2222
+          ssh-private-key: ${{ steps.server.outputs.private-key }}
+          ftp-username: ${{ steps.server.outputs.username }}
+          ftp-server: ${{ steps.server.outputs.host }}
+          ssh-port: ${{ steps.server.outputs.port }}
           files-to-copy: "./package.json ./package-lock.json"
           remote-dir: "./deployer-ship"
           ship-node-modules: true
           restart: false
 
       - name: Check the dependency arrived
-        run: ssh ${{ secrets.FTP_USERNAME }}@${{ secrets.FTP_SERVER }} 'test -f ./deployer-ship/node_modules/ms/package.json && ! test -e ./deployer-ship/node_modules.tgz && echo shipped'
+        run: ssh ${{ steps.server.outputs.username }}@${{ steps.server.outputs.host }} 'test -f ./deployer-ship/node_modules/ms/package.json && ! test -e ./deployer-ship/node_modules.tgz && echo shipped'
